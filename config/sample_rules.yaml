@@ -1,0 +1,67 @@
+version: "1.0"
+name: 通用门店经营数据质量规则
+rules:
+  - id: report_id_required
+    type: required
+    column: report_id
+    dimension: completeness
+    severity: critical
+    message: 报表编号不能为空
+  - id: report_id_unique
+    type: unique
+    column: report_id
+    dimension: uniqueness
+    severity: high
+    message: 报表编号必须唯一
+  - id: region_required
+    type: required
+    column: region
+    dimension: completeness
+    severity: high
+    message: 地区不能为空
+  - id: revenue_numeric
+    type: type
+    column: revenue
+    dimension: validity
+    severity: high
+    params: {expected: number}
+    message: 收入必须是数值
+  - id: report_date_valid
+    type: type
+    column: report_date
+    dimension: validity
+    severity: high
+    params: {expected: date}
+    message: 报告日期必须是有效日期
+  - id: revenue_range
+    type: range
+    column: revenue
+    dimension: validity
+    severity: medium
+    params: {min: 0, max: 200000}
+    message: 收入超出允许范围
+  - id: status_enum
+    type: enum
+    column: status
+    dimension: validity
+    severity: medium
+    params: {values: [正常, 暂停, 关闭]}
+    message: 门店状态不在允许值中
+  - id: cost_not_above_revenue
+    type: cross_field
+    dimension: consistency
+    severity: high
+    params: {left: cost, operator: "<=", right: revenue}
+    message: 成本不应高于收入
+  - id: store_month_unique
+    type: unique_combination
+    columns: [store_id, report_date]
+    dimension: uniqueness
+    severity: high
+    message: 同一门店同一月份只能有一条记录
+  - id: positive_orders_when_open
+    type: expression
+    dimension: consistency
+    severity: medium
+    params: {expression: "(status == '关闭') | (orders > 0)"}
+    message: 营业门店订单量应大于零

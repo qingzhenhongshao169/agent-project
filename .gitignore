@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+build/
+dist/
+*.egg-info/
+outputs/*
+!outputs/.gitkeep
+.data_quality/
+*.db
+*.parquet

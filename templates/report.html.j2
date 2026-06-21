@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>统计数据质量审核报告</title>
+<style>
+body{margin:0;background:#f4f7fb;color:#172033;font-family:"Microsoft YaHei",Arial,sans-serif}.page{max-width:1120px;margin:32px auto;padding:0 24px}.hero,.card{background:#fff;border:1px solid #e6eaf0;border-radius:14px;padding:24px;margin-bottom:18px;box-shadow:0 4px 18px rgba(20,35,60,.05)}h1{margin:0 0 8px;font-size:30px}h2{font-size:20px;margin:0 0 14px}.muted{color:#667085}.score{font-size:54px;font-weight:700;color:{% if result.quality_score.overall >= 80 %}#16865b{% elif result.quality_score.overall >= 60 %}#c27a00{% else %}#b42318{% endif %}}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.metric{padding:16px;border-radius:10px;background:#f8fafc}.metric b{display:block;font-size:24px;margin-top:6px}.issue{border-left:4px solid #d0d5dd;padding:10px 14px;margin:10px 0;background:#fafafa}.critical{border-color:#b91c1c}.high{border-color:#ea580c}.medium{border-color:#d97706}.low{border-color:#2563eb}code{word-break:break-all}.footer{font-size:12px;color:#667085;padding:12px 0 36px}@media(max-width:600px){.page{padding:0 12px}.hero,.card{padding:16px}}
+</style></head><body><main class="page">
+<section class="hero"><h1>统计数据质量审核报告</h1><p class="muted">运行 {{ result.run_id }} · {{ result.created_at }}</p><div class="score">{{ result.quality_score.overall }}</div><div>总体质量得分 / 100</div></section>
+<section class="card"><h2>管理摘要</h2><p>{{ result.agent_summary.executive_summary }}</p><ul>{% for item in result.agent_summary.priority_findings %}<li>{{ item }}</li>{% endfor %}</ul></section>
+<section class="card"><h2>质量维度</h2><div class="grid">{% for name,value in result.quality_score.dimensions.items() %}<div class="metric">{{ name }}<b>{{ value }}</b></div>{% endfor %}</div></section>
+<section class="card"><h2>风险分布</h2><p>柱形图展示各严重度问题数量；critical/high 应优先人工复核。</p>{{ severity_chart|safe }}</section>
+<section class="card"><h2>问题字段排行</h2><p>问题集中字段适合优先修订采集约束或上游口径。</p>{{ field_chart|safe }}</section>
+<section class="card"><h2>重点问题与证据</h2>{% for issue in issues %}<div class="issue {{ issue.severity }}"><b>{{ issue.severity|upper }} · {{ issue.message }}</b><div>字段：{{ issue.column or '汇总' }}；行：{{ issue.row_number or '—' }}；期望：{{ issue.expected }}</div><small>{{ issue.evidence }}</small></div>{% endfor %}</section>
+<section class="card"><h2>建议与局限</h2><h3>建议</h3><ul>{% for item in result.agent_summary.recommended_actions %}<li>{{ item }}</li>{% endfor %}</ul><h3>局限</h3><ul>{% for item in result.agent_summary.uncertainties %}<li>{{ item }}</li>{% endfor %}</ul></section>
+<section class="card"><h2>审计追踪</h2><p>原始文件：<code>{{ result.fingerprints.source_sha256 }}</code></p><p>规则版本：<code>{{ result.fingerprints.rules_sha256 }}</code></p><p>参数：<code>{{ result.fingerprints.parameters_sha256 }}</code></p><p>审核状态：{{ result.review_status }}</p></section>
+<div class="footer">本报告由确定性检查结果生成。统计异常是复核线索，不等同于业务错误；未提供权威对照数据时不评价准确性。</div>
+</main></body></html>

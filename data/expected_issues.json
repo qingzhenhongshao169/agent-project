@@ -1,0 +1,8 @@
+{
+  "required": ["report_id_required", "region_required"],
+  "duplicate": ["report_id_unique", "store_month_unique"],
+  "type": ["revenue_numeric", "report_date_valid"],
+  "consistency": ["cost_not_above_revenue", "positive_orders_when_open"],
+  "enum": ["status_enum"],
+  "anomaly": ["anomaly_iqr_revenue", "anomaly_mad_revenue", "anomaly_change_revenue", "anomaly_missing_period"]
+}
