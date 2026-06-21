@@ -13,8 +13,8 @@
 ## 快速启动
 
 ```powershell
-git clone https://github.com/haikeyiba123/data_quality_agent.git
-cd data_quality_agent
+git clone https://github.com/qingzhenhongshao169/agent-project.git
+cd agent-project
 python -m pip install -r requirements.txt
 $env:PYTHONPATH="$PWD\src"
 ```
